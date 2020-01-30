@@ -3,7 +3,9 @@
 
 ### Integrantes: David Álvarez C, Daniel Tinizaray y Daniel Medina 
 
-Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería **_java.io.File_** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías **LocalDateTime** y **DateTimeFormatter** que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería Regex para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de  **Kantan ** para el tratamiento adecuado de nuestro csv, además usamos **localDateTimeDecoder** para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos** ListMap** para poder crear una lista que contengas la estructura de mapas (clave-> valor).
+El lenguaje que se uso es Porgramación funcional y se uso ide IntelliJ, Vega, VegaLite, Openrefine, JavaScript
+
+Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería **java.io.File** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías **LocalDateTime** y **DateTimeFormatter** que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería Regex para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de  **Kantan ** para el tratamiento adecuado de nuestro csv, además usamos **localDateTimeDecoder** para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos** ListMap** para poder crear una lista que contengas la estructura de mapas (clave-> valor).
 
 
 ```scala
@@ -17,6 +19,11 @@ import kantan.csv.generic._
 import kantan.csv.java8.localDateTimeDecoder
 import scala.collection.immutable.ListMap
 import scala.util.{Try,Success,Failure}
+
+// https://mvnrepository.com/artifact/com.lihaoyi/upickle
+libraryDependencies += "com.lihaoyi" %% "upickle" % "0.9.0"
+libraryDependencies += "com.nrinaudo" %% "kantan.csv-generic" % "0.6.0"
+
 ````
 
 Creamos una variable que recibe la dirección de nuestro archivo csv
