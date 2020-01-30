@@ -5,8 +5,17 @@
 
 El lenguaje que se uso es Porgramación funcional y se uso ide IntelliJ, Vega, VegaLite, Openrefine, JavaScript
 
-Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería **java.io.File** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías **LocalDateTime** y **DateTimeFormatter** que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería Regex para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de  **Kantan ** para el tratamiento adecuado de nuestro csv, además usamos **localDateTimeDecoder** para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos** ListMap** para poder crear una lista que contengas la estructura de mapas (clave-> valor).
+Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt.
+```scala
+// https://mvnrepository.com/artifact/com.lihaoyi/upickle
+libraryDependencies += "com.lihaoyi" %% "upickle" % "0.9.0"
+libraryDependencies += "com.nrinaudo" %% "kantan.csv-generic" % "0.6.0"
+```
+ Ahora bien nuestro librería **java.io.File** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto
+Luego tenemos las librerías **LocalDateTime**, **DateTimeFormatter** y  **localDateTimeDecoder** para poder usar el decodificador para elegir que formato de fecha días/mes/año y su uso adecuado
+Importamos la librería Regex para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex 
 
+También tenemos la importación de  **Kantan** para el tratamiento adecuado de nuestro csv, además usamos y finalmente tenemos **ListMap** para poder crear una lista que contengas la estructura de mapas (clave-> valor).
 
 ```scala
 import java.io.File
@@ -19,11 +28,6 @@ import kantan.csv.generic._
 import kantan.csv.java8.localDateTimeDecoder
 import scala.collection.immutable.ListMap
 import scala.util.{Try,Success,Failure}
-
-// https://mvnrepository.com/artifact/com.lihaoyi/upickle
-libraryDependencies += "com.lihaoyi" %% "upickle" % "0.9.0"
-libraryDependencies += "com.nrinaudo" %% "kantan.csv-generic" % "0.6.0"
-
 ````
 
 Creamos una variable que recibe la dirección de nuestro archivo csv
@@ -71,6 +75,7 @@ Creamos la variable **decoder** del tipo de dato **CellDecoder[LocalDateTime]** 
 implicit val decoder : CellDecoder[LocalDateTime] = localDateTimeDecoder(formatDateTime)
 ```
 Creamos la variable **dataSource** donde usamos un constructor de tipo **File** para pasar el **path **de nuestro csv y luego utilizar la función **.readCsv** en el cual se le da la estructura que sea una lista con el formato de nuestro objeto Tweet y que tenga ese encabezado.
+
 ```scala
 val dataSource = new File(path2DataFile).readCsv[List, Tweet](rfc.withHeader)
 ```
@@ -83,12 +88,12 @@ Creamos fromUsersList variable que contiene lo datos mapeados de values que es u
 ```scala
 val fromUsersList = values.map(tweet => tweet.fromUser)
 ```
-En la siguiente línea nos da como resultado el número de usuarios sin repetirse ** println(fromUsersList.size)** y ** println(fromUsersList.toSet.size **
+En la siguiente línea nos da como resultado el número de usuarios sin repetirse **println(fromUsersList.size)** y **println(fromUsersList.toSet.size)**
 ```scala
 19809
 10749
 ```
-### Es decir que existen 10749 usuarios
+### Es decir que existen 10749 usuarios y que 19809 son son los tweets publicados por los usuarios 
 
 ## Distribución de hashtags
 
@@ -98,15 +103,18 @@ val numHashtagsPorTweet = values.map(tweet => ujson.read(tweet.entitiesJson).obj
   .groupBy(identity)
   .map({case (k, v) => (k, v.length) } )
 ```
-Aquí podemos ver el uso de la librería **java.io.File** que nos permite la creación de un archivo temporal que recibe dos parámetros el nombre "DistribucionHashtags" y su extensión ".csv", luego especificamos que tipos de datos vamos a escribir en dicho archivo y con qué cabecera queremos que se genere **out.asCsvWriter[(Int, Int) (rfc.withHeader("NumHashtags", "count"))**.Y de manera similar se crean los archivos temporales para los diferentes resultados esperados
+Aquí podemos ver el uso de la librería **java.io.File** que nos permite la creación de un archivo temporal que recibe dos parámetros el nombre "DistribucionHashtags" y su extensión ".csv", luego especificamos que tipos de datos vamos a escribir en dicho archivo y con qué cabecera queremos que se genere **out.asCsvWriter[(Int,Int)(rfc.withHeader("NumHashtags", "count"))**.
+
+### Y de manera similar se crean los archivos temporales para los diferentes resultados esperados.
+
 ```scala
 val out = java.io.File.createTempFile("DistribucionHashtags", ".csv")
 val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("NumHashtags", "count"))
-numHashtagsPorTweet.foreach(writer.write(_) )                         // Guarda el ultimo map
+numHashtagsPorTweet.foreach(writer.write(_) )                         
 writer.close()
 ```
 ## Lugar de origen de los tweets
-De igual manera antes vista se crean variables con las que identificamos que vamos a mapear una lista con el atributo **userLocation** para agruparlas en mapas y con la longitud de su agrupación se obtiene la cantidad total de dichos datos agrupados, luego usamos la función ** filter** que recibe como argumento una función parcial que  aplica una condición  generando valores  **true** o ** false** dependiendo de lo que necesitemos y luego se ordena nuestra **ListMap**.
+De igual manera antes vista se crean variables con las que identificamos que vamos a mapear una lista con el atributo **userLocation** para agruparlas en mapas y con la longitud de su agrupación se obtiene la cantidad total de dichos datos agrupados, luego usamos la función **filter** que recibe como argumento una función parcial que  aplica una condición  generando valores  **true** o **false** dependiendo de lo que necesitemos y luego se ordena nuestra **ListMap**.
 ```scala
 val lugarDeCadaTweet = values.map(tweet => tweet.userLocation)
 val lugaresAgrupados = lugarDeCadaTweet.groupBy(identity).map( { case (k, v) => (k, v.length) } )
