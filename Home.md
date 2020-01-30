@@ -3,7 +3,7 @@
 
 ### Integrantes: David Álvarez C, Daniel Tinizaray y Daniel Medina 
 
-Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería **_java.io.File_** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías _LocalDateTime_ y _DateTimeFormatter_ que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería _Regex _para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de _Kantan _ para el tratamiento adecuado de nuestro csv, además usamos _localDateTimeDecoder_ para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos_ ListMap_ para poder crear una lista que contengas la estructura de mapas (clave-> valor).
+Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería **_java.io.File_** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías **LocalDateTime** y **DateTimeFormatter** que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería **Regex **para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de **Kantan ** para el tratamiento adecuado de nuestro csv, además usamos **localDateTimeDecoder** para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos** ListMap** para poder crear una lista que contengas la estructura de mapas (clave-> valor).
 
 
 ```scala
@@ -39,7 +39,7 @@ val patternURL = new Regex("((http|ftp|https):\\/\\/[\\w\\-_]+(\\.[\\w\\-_]+)+([
 ```scala
 val pattern = new Regex(">.\\w*\\s\\w*\\s\\w*<")
 ```
-En el siguiente bloque de código creamos el objeto Tweet con 18 atributos que representan muestran 18 columnas del csv, con el fin de manipular con mayor facilidad nuestros datos, como se verá más adelante en nuestro código el uso de _tweet.text_ .
+En el siguiente bloque de código creamos el objeto Tweet con 18 atributos que representan muestran 18 columnas del csv, con el fin de manipular con mayor facilidad nuestros datos, como se verá más adelante en nuestro código el uso de **tweet.text** .
 
 ```scala
 case class Tweet(
@@ -63,21 +63,21 @@ case class Tweet(
                   entitiesJson: String
                 )
 ```
-Creamos la variable _decoder_ del tipo de dato _CellDecoder[LocalDateTime]_ instanciando  _localDateTimeDecoder_ para facilitar y
-Dar el formato a la fecha. Y ahora se puede codificar fácilmente datos que contienen instancias de _LocalDateTime_
+Creamos la variable **decoder** del tipo de dato **CellDecoder[LocalDateTime]** instanciando  **localDateTimeDecoder** para facilitar y
+Dar el formato a la fecha. Y ahora se puede codificar fácilmente datos que contienen instancias de **LocalDateTime**
 ```scala
 implicit val decoder : CellDecoder[LocalDateTime] = localDateTimeDecoder(formatDateTime)
 ```
-Creamos la variable dataSource donde usamos un constructor de tipo _File_ para pasar el path de nuestro csv y luego utilizar la función _.readCsv_ en el cual se le da la estructura que sea una lista con el formato de nuestro objeto Tweet y que tenga ese encabezado.
+Creamos la variable dataSource donde usamos un constructor de tipo **File** para pasar el path de nuestro csv y luego utilizar la función **.readCsv** en el cual se le da la estructura que sea una lista con el formato de nuestro objeto Tweet y que tenga ese encabezado.
 ```scala
 val dataSource = new File(path2DataFile).readCsv[List, Tweet](rfc.withHeader)
 ```
-Damos el nombre values a nuestro datos capturados únicamente que sean correctos  _case Right(tweet)_ y que serán devueltos
-Dentro de la función _collect_ que nos permite pasar funciones parciales donde el case omite los datos que no sean _Rigth_ 
+Damos el nombre values a nuestro datos capturados únicamente que sean correctos  **case Right(tweet)** y que serán devueltos
+Dentro de la función **collect** que nos permite pasar funciones parciales donde el case omite los datos que no sean **Rigth** 
 ```scala
 val values = dataSource.collect({ case Right(tweet) => tweet })
 ```
-Creamos fromUsersList variable que contiene lo datos mapeados de values que es un atributo del objeto tweet denominado _fromUser_
+Creamos fromUsersList variable que contiene lo datos mapeados de values que es un atributo del objeto tweet denominado **fromUser**
 ```scala
 val fromUsersList = values.map(tweet => tweet.fromUser)
 ```
@@ -88,13 +88,13 @@ println(fromUsersList.toSet.size)
 
 ## Distribución de hashtags
 
-En la siguiente línea mapeamos la colección values donde nuestro atributo _tweet.entitiesJson_ necesita tratamiento especial ya que es un texto sencillo que sirve para el intercambios de datos hacemos uso de nuestra librería _upickle _ para navegar en la estructura del _json_, entonces procedemos a leerlo como tal _json.read(tweet.entitiesJson)_ dada la nomenclatura de la librería especificamos que es un objeto con el nombre de hashtags y que posee arreglos y queremos su longuitud
+En la siguiente línea mapeamos la colección values donde nuestro atributo **tweet.entitiesJson** necesita tratamiento especial ya que es un texto sencillo que sirve para el intercambios de datos hacemos uso de nuestra librería **upickle ** para navegar en la estructura del **json**, entonces procedemos a leerlo como tal **json.read(tweet.entitiesJson)** dada la nomenclatura de la librería especificamos que es un objeto con el nombre de hashtags y que posee arreglos y queremos su longuitud
 ```scala
 val numHashtagsPorTweet = values.map(tweet => ujson.read(tweet.entitiesJson).obj("hashtags").arr.length )
   .groupBy(identity)
   .map({case (k, v) => (k, v.length) } )
 ```
-Aquí podemos ver el uso de la librería _java.io.File_ que nos permite la creación de un archivo temporal que recibe dos parámetros el nombre "DistribucionHashtags" y su extensión ".csv", luego especificamos que tipos de datos vamos a escribir en dicho archivo y con qué cabecera queremos que se genere _out.asCsvWriter[(Int, Int) (rfc.withHeader("NumHashtags", "count"))_.Y de manera similar se crean los archivos temporales para los diferentes resultados esperados
+Aquí podemos ver el uso de la librería **java.io.File** que nos permite la creación de un archivo temporal que recibe dos parámetros el nombre "DistribucionHashtags" y su extensión ".csv", luego especificamos que tipos de datos vamos a escribir en dicho archivo y con qué cabecera queremos que se genere **out.asCsvWriter[(Int, Int) (rfc.withHeader("NumHashtags", "count"))**.Y de manera similar se crean los archivos temporales para los diferentes resultados esperados
 ```scala
 val out = java.io.File.createTempFile("DistribucionHashtags", ".csv")
 val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("NumHashtags", "count"))
@@ -102,7 +102,7 @@ numHashtagsPorTweet.foreach(writer.write(_) )                         // Guarda 
 writer.close()
 ```
 ## Lugar de origen de los tweets
-De igual manera antes vista se crean variables con las que identificamos que vamos a mapear una lista con el atributo _userLocation_ para agruparlas en mapas y con la longitud de su agrupación se obtiene la cantidad total de dichos datos agrupados, luego usamos la función_ filter_ que recibe como argumento una función parcial que  aplica una condición  generando valores _true_ o_ false_ dependiendo de lo que necesitemos y luego se ordena nuestra _ListMap_.
+De igual manera antes vista se crean variables con las que identificamos que vamos a mapear una lista con el atributo **userLocation** para agruparlas en mapas y con la longitud de su agrupación se obtiene la cantidad total de dichos datos agrupados, luego usamos la función** filter** que recibe como argumento una función parcial que  aplica una condición  generando valores **true** o** false** dependiendo de lo que necesitemos y luego se ordena nuestra **ListMap**.
 ```scala
 val lugarDeCadaTweet = values.map(tweet => tweet.userLocation)
 val lugaresAgrupados = lugarDeCadaTweet.groupBy(identity).map( { case (k, v) => (k, v.length) } )
@@ -193,9 +193,9 @@ val urlsOrdenados = ListMap(namesURLS.toSeq.sortWith(_._2>_._2): _*)
 ```
 ##   DISTRIBUCIÓN DE MEDIA
 
-Importamos la librería _java.util_ que nos permite hacer uso de la captura de datos median _Try_ y nos da como resultado Success que son datos correctos y Failure que son datos considerados como erróneos .
-Creamos la  función _datosExcp_  para conocer la cantidad de media de cada tweet navegando en la estructura del _Json_
-mapeamos con nuestra función datos Excp donde desenvolvemos los datos correctos con _Succes_ y pasamos 0 para el caso de _Failure_ para finalmente agruparlos
+Importamos la librería **java.util** que nos permite hacer uso de la captura de datos median **Try** y nos da como resultado Success que son datos correctos y Failure que son datos considerados como erróneos .
+Creamos la  función **datosExcp**  para conocer la cantidad de media de cada tweet navegando en la estructura del **Json**
+mapeamos con nuestra función datos Excp donde desenvolvemos los datos correctos con **Succes** y pasamos 0 para el caso de **Failure** para finalmente agruparlos
 
 ```scala
 
@@ -224,13 +224,13 @@ que recibe nuestra función parcial que hace uso de nuestro objeto Tweet y así 
 val list= values.collect( { case tweet => (tweet.userFollowersCount,tweet.userFriendsCount) })
 
 ```
-En el siguiente bloque de sentencias declaramos la función denominada _calPearson_ la cual recibe un parámetro
-del tipo de dato Lista que recibe _(Double,Double) _ y que también es nuestro resultado esperado, calculamos
+En el siguiente bloque de sentencias declaramos la función denominada **calPearson** la cual recibe un parámetro
+del tipo de dato Lista que recibe **(Double,Double) ** y que también es nuestro resultado esperado, calculamos
 La media para ambas variables, hacemos uso de nuestra parámetro recibido  tabla donde mapeamos para sumar todos
-Sus elementos _tabla. map(a=> a._1).sum_ y luego dividir por su longitud _tabla.length_, luego expresamos el cálculo
-De la covarianza que es el producto de _(a.1 *a._2)_, sumado  y del valor obtenido segmentado por la
+Sus elementos **tabla. map(a=> a._1).sum** y luego dividir por su longitud **tabla.length**, luego expresamos el cálculo
+De la covarianza que es el producto de **(a._1 *a._2)**, sumado  y del valor obtenido segmentado por la
 Longitud de la tabla finalmente disminuido por la diferencia del producto de la media de x e y.
-También necesitamos calcular la desviación estándar para X y para Y para hacemos uso del _map_ para elevar al cuadrado
+También necesitamos calcular la desviación estándar para X y para Y para hacemos uso del **map** para elevar al cuadrado
 Y sumarlos, para así dividirlos con el número de elementos, para luego realizar la resta con su media al cuadrado
 Finalmente calculamos la correlación de Pearson que no es más que la división entre la covarianza y el producto
 De las desviaciones estándar  de cada variable
@@ -251,8 +251,8 @@ calPearson(list)
 ```
 
 ### Presentamos el resultado
-Si cumple está condición _(calPearson(list) <1 && calPearson(list) >0) nos dará como resultado_ println("Si existe relación entre seguidores y amigos")}_ caso contrario 
-_else {println("No existe relación entre seguidores y amigos")}_
+Si cumple está condición **(calPearson(list) <1 && calPearson(list) >0)** nos dará como resultado** println("Si existe relación entre seguidores y amigos")}** caso contrario 
+**else {println("No existe relación entre seguidores y amigos")}**
 ```scala
 res18: Double = 0.22492162845199537
 
@@ -265,20 +265,20 @@ Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, tambi
 ```scala
 case class UserTweet( nombreUs: String,texto: String,isRt:Boolean)
 ```
-Creación del objeto _UserTweet_ con atributos _nombreUs_ de tipo _String_ y _isRt_ de tipo_ booleano_
+Creación del objeto **UserTweet** con atributos **nombreUs** de tipo **String** y **esTweet** de tipo** booleano**
 ```scala
 println(values.length)
 ```
 
 Función valida si es tweet o no que es enviada como parámetro.
-A continuación, creamos un método llamado _esTweet_ que corresponde como parámetro un dato tipo _String_ , al cual le aplicaremos el método _filter(" startsWith("RT")" ||"text.startsWith("Retweet"))_; este método devolverá un dato Booleano, que será "verdadero" si
+A continuación, creamos un método llamado **esTweet** que corresponde como parámetro un dato tipo **String** , al cual le aplicaremos el método **filter(" startsWith("RT")" ||"text.startsWith("Retweet"))**; este método devolverá un dato Booleano, que será "verdadero" si
 El texto inicia con "RT" o "Retweet" es decir que es un retweet, o falso cuando el texto sea un tweet original.
 
 ```scala
 
 def esTweet(text: String):Boolean={ text.startsWith("RT") || text.startsWith("Retweet")}
 ```
-Luego creamos un valor llamado _textClassify_ que se genera a partir del valor _values_, al cual le aplicamos un .maptransformador al caso clase definida en la primera sentencia, siendo el primer parámetro “del Usuario”, el segundo “texto”, y el tercero será "texto" pero aplicará la función _esTweet()_el cual  devolverá un dato Booleano. Seguido de esto, aplicamos el método_.groupBy()_ tomando como parámetro el usuario y el booleano definido en nuestra clase de caso, de esta forma los usuarios se agruparán según tantas veces se repitan
+Luego creamos un valor llamado **textClassify** que se genera a partir del valor **values**, al cual le aplicamos un .maptransformador al caso clase definida en la primera sentencia, siendo el primer parámetro “del Usuario”, el segundo “texto”, y el tercero será "texto" pero aplicará la función **esTweet()**el cual  devolverá un dato Booleano. Seguido de esto, aplicamos el método**.groupBy()** tomando como parámetro el usuario y el booleano definido en nuestra clase de caso, de esta forma los usuarios se agruparán según tantas veces se repitan
 Junto con su elemento booleano, siendo estos tweets "verdaderos" y retweet "falsos", y al final procedemos a obtener el longitud del valor de cada elemento del mapa, que representa el número de tweets o retweets de cada usuario. Entonces la estructura será un mapa, en el cual la
 Clave será una tupla que contenga el nombre del usuario y el booleano que indica si es tweet o retweet, y como valor tendrá el número de veces que se repitió.
 
@@ -289,13 +289,13 @@ val textClassify = values.map(tweet => UserTweet(tweet.fromUser, tweet.text,esTw
 
 Teniendo en cuenta que son datos en un periodo de tiempo vamos sacar los promedios para tener un dato referencial sobre los seguidores y amigos por Usuario
 
-Creamos un método llamado _processFFCounters_, que recibe una lista de tuplas de 3 elementos, de los cuales el primero será el
-_usuario (String)_, el número de seguidores _(Int)_ y el número de amigos _(Int)_; y como segundo parámetro especificado un dato booleano. Dentro de este método
-Definiremos una función llamada _avg_, función  que devolverá el promedio de los elementos de la lista.
+Creamos un método llamado **processFFCounters**, que recibe una lista de tuplas de 3 elementos, de los cuales el primero será el
+**usuario (String)**, el número de seguidores **(Int)** y el número de amigos **(Int)**; y como segundo parámetro especificado un dato booleano. Dentro de este método
+Definiremos una función llamada **avg**, función  que devolverá el promedio de los elementos de la lista.
 Luego, por comodidad, transformaremos nuestro parámetro de llegada en una lista de tuplas de 2 elementos, los cuales serán determinados los números de seguidores
- Y de seguidos, esta lista la llamaremos _countersList_. Procedemos ahora a realizar una sentencia _if_ la cual dependerá del segundo parámetro que recibe
- El método, el cual en caso de ser _true_ le aplicaremos a _countersList_ el método _flatMap_, en donde pasamos una función parcial donde expresamos la agrupación que deseamos
-, y extraeremos el primer elemento de cada tupla, y por la propiedad de esta método nos devolverá  una _List[Int]_, a la cual le aplicaremos la función _avg_; en el caso de ser "falso", se procederá de la misma manera, pero se extrae el segundo elemento de cada tupla.
+ Y de seguidos, esta lista la llamaremos **countersList**. Procedemos ahora a realizar una sentencia **if** la cual dependerá del segundo parámetro que recibe
+ El método, el cual en caso de ser **true** le aplicaremos a **countersList** el método **flatMap**, en donde pasamos una función parcial donde expresamos la agrupación que deseamos
+, y extraeremos el primer elemento de cada tupla, y por la propiedad de esta método nos devolverá  una **List[Int]**, a la cual le aplicaremos la función **avg**; en el caso de ser "falso", se procederá de la misma manera, pero se extrae el segundo elemento de cada tupla.
 
 
 ```scala
@@ -311,10 +311,10 @@ def processFFCounters(ffData:List[Tuple3[String,Int,Int]], isFollowers:Boolean) 
 ```
 En este último bloque de sentencias tenemos una estructura con 5 datos
 Donde : 1er elemento es la clave que es el nombre del usuario
-2do elemento: es el resultado de aplicar la función _processFFCounters (kv._2, true) _ y el segundo parámetro determina que necesitamos un tweet
-Y obtenemos el promedio de tweets y de similar manera se obtiene el 3er pero se pasa segundo argumento un _false_
+2do elemento: es el resultado de aplicar la función **processFFCounters (kv._2, true) ** y el segundo parámetro determina que necesitamos un tweet
+Y obtenemos el promedio de tweets y de similar manera se obtiene el 3er pero se pasa segundo argumento un **false**
 
-Nuestro 4to elemento  se genera a partir del valor _textClassify_, que fue definido en un inicio; del cual extraeremos el valor invocando al método de _get_ de la clave de nuestro mapa y del dato _false_, el cual  almacena el número de tweets originales de cada usuario, y además se le aplica el método _getOrElse_ para que retorne cero en caso de que no exista un usuario en nuestro valor _textClassify_, lo que es completamente normal, pues no todos los usuarios son activos
+Nuestro 4to elemento  se genera a partir del valor **textClassify**, que fue definido en un inicio; del cual extraeremos el valor invocando al método de **get** de la clave de nuestro mapa y del dato **false**, el cual  almacena el número de tweets originales de cada usuario, y además se le aplica el método **getOrElse** para que retorne cero en caso de que no exista un usuario en nuestro valor **textClassify**, lo que es completamente normal, pues no todos los usuarios son activos
 En tweets y retweets, de igual manera se genera el 5to elemento. 
 ```scala
 values.map(tweet => (tweet.fromUser,tweet.userFollowersCount.toInt, tweet.userFriendsCount.toInt) ).groupBy(_._1).
