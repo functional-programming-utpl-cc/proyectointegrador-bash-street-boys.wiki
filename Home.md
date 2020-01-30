@@ -168,7 +168,7 @@ val writer2 = out2.asCsvWriter[(Int, Int)] (rfc.withHeader("dia", "count"))
 retweetsOrdenadosAgrupadosEnOrdenNat.foreach(writer2.write(_) )
 writer2.close()
 ```
-##DISTRIBUCIÓN DE LAS PÁGINAS MÁS USADAS
+## DISTRIBUCIÓN DE LAS PÁGINAS MÁS USADAS
 
 En el siguiente bloque de código se aprecia la distribución de páginas web's más usadas de tal manera que al mapear a values
 que la primera linea devuelve una lista con los datos del campo source a la cual se les extrae el nombre de las páginas con la funcion parcial que busca el primer patron en la cadena pattern.findFirstIn(x) , dicho patron es la expresion regular que antes mencionamos para los nombres de las páginas , luego creamos una funcion parcial desenvolver que utilizamos para extraer únicamente nuestros datos correctos:" Some(value:String) => value.tail.init)" a los cuales les quitamos el primer y utlimo caracter ya que nuestra
