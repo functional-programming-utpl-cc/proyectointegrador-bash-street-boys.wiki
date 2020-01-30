@@ -1,4 +1,6 @@
-# Welcome to the proyectointegrador-bash-street-boys wiki!
+# Descripción del proyecto integrador código de Programación funcional 
+ ## Grupo: Proyectointegrador-bash-street-boys wiki!
+### Integrantes : David Álvarez C, Daniel Tinizaray y Daniel Medina 
 Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería java.io.File la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías LocalDateTime y DateTimeFormatter que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería Regos para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de Kantan para el tratamiento adecuado de nuestro csv, además usamos localDateTimeDecoder para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos ListMap para poder crear una lista que contengas la estructura de mapas (clave-> valor).
 
 
@@ -95,7 +97,6 @@ val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("NumHashtags", "count")
 numHashtagsPorTweet.foreach(writer.write(_) )                         // Guarda el ultimo map
 writer.close()
 ```
-
 ## Lugar de origen de los tweets
 De igual manera antes vista se crean variables con las que identificamos que vamos a mapear una lista con el atributo userLocation para agruparlas en mapas y con la longuitud de su agrupacion se obtiene la cantidad total de dichos datos agrupados , luego usamos la función filter que recibe como argumento una funcion parcial que  aplica una condición  generando valores true o false dependiendo de lo que necesitemos y luego se ordena nuestra ListMap.
 ```scala
@@ -104,20 +105,20 @@ val lugaresAgrupados = lugarDeCadaTweet.groupBy(identity).map( { case (k, v) => 
 val lugaresFiltrados = lugaresAgrupados.filter(location => location._2 > 10)
 val lugaresAgrupadosyOrdenados = ListMap(lugaresFiltrados.toSeq.sortWith(_._2 > _._2): _* )
 ```
-### Creacion del archivo
+###  Creacion del archivo
 ```scala
 val out0 = java.io.File.createTempFile("origenDelTweet", ".csv")
 val writer0 = out0.asCsvWriter[(String, Int)] (rfc.withHeader("location", "count"))
 lugaresAgrupadosyOrdenados.foreach(writer0.write(_) )                         // Guarda el ultimo map
 writer0.close()
 ```
-##Número de tweets por hora
+### Número de tweets por hora
 ```scala
 val horaDeCadaTweet = values.map(tweet => tweet.time.getHour)
 val tweetPorHoraAgrupados = horaDeCadaTweet.groupBy(identity).map( { case (k, v) => (k, v.length) } )
 val tweetPorHoraAgrupadosyOrdenados = ListMap(tweetPorHoraAgrupados.toSeq.sortWith(_._2 > _._2): _* )
 ```
-###Crear archivo
+### Crear archivo
 ```scala
 val out5 = java.io.File.createTempFile("tweetsPorHora", ".csv")
 val writer5= out5.asCsvWriter[(Int, Int)] (rfc.withHeader("hour", "count"))
@@ -125,14 +126,14 @@ tweetPorHoraAgrupadosyOrdenados.foreach(writer5.write(_) )                      
 writer5.close()
 ```
 
-###Número de retweets por hora
+### Número de retweets por hora
 ```scala
 val retweetsFiltrados1 = values.filter(tweet => tweet.text.startsWith("RT") || tweet.text.startsWith("Retweet") )
 var retweetsOrdenadosPorHora = retweetsFiltrados1.map(tweet => tweet.time.getHour)
 //retweetsOrdenadosAgrupadosEnOrdenNat ==> abc
 val abc = retweetsOrdenadosPorHora.groupBy(identity).map( { case (k, v) => (k, v.length) } )
 ```
-###Crear archivo
+### Crear archivo
 ```scala
 val out6 = java.io.File.createTempFile("retweetsPorHora", ".csv")
 val writer6 = out6.asCsvWriter[(Int, Int)] (rfc.withHeader("hora", "count"))
@@ -140,12 +141,12 @@ val writer6 = out6.asCsvWriter[(Int, Int)] (rfc.withHeader("hora", "count"))
 abc.foreach(writer6.write(_) )
 writer.close()
 ```
-##Número de tweets por dia
+## Número de tweets por dia
 val diaDeCadaTweet = values.map(tweet => tweet.time.getDayOfMonth)
 val tweetsPorDiaAgrupados = diaDeCadaTweet.groupBy(identity).map( { case (k, v) => (k, v.length) } )
 val tweetPorDiaAgrupadosyOrdenados = ListMap(tweetsPorDiaAgrupados.toSeq.sortWith(_._2 > _._2): _* )
 
-###Crear archivo
+### Crear archivo
 ```scala
 val out1 = java.io.File.createTempFile("tweetsPorDia", ".csv")
 val writer1 = out1.asCsvWriter[(Int, Int)] (rfc.withHeader("dia", "count"))
