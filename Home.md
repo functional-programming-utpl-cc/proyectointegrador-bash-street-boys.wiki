@@ -396,7 +396,7 @@ Para poder gráficar en Vega lite nos permite pasar la dirección donde se encue
 **Encoding** nos permite dar las características a nuestro eje x e y
 **field** es el nombre del campo que esta en nuestro csv como cabecera
 
-```scala
+```javascript
   const vlSpec1 = {           // Se especifica una constante
         $schema: 'https://vega.github.io/schema/vega-lite/v4.json',         // Se descarga el esquema
         data: {
