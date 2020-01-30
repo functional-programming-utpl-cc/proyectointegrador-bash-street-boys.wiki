@@ -3,7 +3,7 @@
 
 ### Integrantes: David Álvarez C, Daniel Tinizaray y Daniel Medina 
 
-Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería **_java.io.File_** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías **LocalDateTime** y **DateTimeFormatter** que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería **Regex **para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de **Kantan ** para el tratamiento adecuado de nuestro csv, además usamos **localDateTimeDecoder** para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos** ListMap** para poder crear una lista que contengas la estructura de mapas (clave-> valor).
+Las librerías que utilizadas en el proyecto se las puede encontrar en https://mvnrepository.com/ las cuales se importan en nuestro archivo sbt. Ahora bien nuestro librería **_java.io.File_** la utilizamos para pasar el path, es decir la dirección de donde se encuentra nuestro archivo csv proporcionado para nuestro proyecto, luego tenemos las librerías **LocalDateTime** y **DateTimeFormatter** que usamos para dar el tipo de dato fecha días/mes/año y su uso adecuado, como siguiente importamos la librería Regex para hacer uso de las expresiones regulares mediante la instanciación de un objeto Regex ,también tenemos la importación de  **Kantan ** para el tratamiento adecuado de nuestro csv, además usamos **localDateTimeDecoder** para poder usar el decodificador para elegir que formato de fecha vamos usar, finalmente tenemos** ListMap** para poder crear una lista que contengas la estructura de mapas (clave-> valor).
 
 
 ```scala
@@ -19,27 +19,23 @@ import scala.collection.immutable.ListMap
 import scala.util.{Try,Success,Failure}
 ````
 
-Una de las características de la programación funcional es que los datos son inmutables y se los crean con la palabra reservada val
-Que usara frecuentemente en adelante
-
-
 Creamos una variable que recibe la dirección de nuestro archivo csv
 ```scala
 val path2DataFile = "C:\\Users\\harry\\Documents\\David\\PF\\datasetTweetsSinSaltosDeLinea.csv"
 ```
-Creamos la variable formatDateTime que es instanciada por DateTimeFormatter para especificar el formato de fecha
+Creamos la variable **formatDateTime** que es instanciada por **DateTimeFormatter** para especificar el formato de fecha
 ```scala
 val formatDateTime = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
 ```
-Creamos la variable  patternURL que recibe la expresión regular para encontrar url
+Creamos la variable **patternURL** que recibe la expresión regular para encontrar url
 ```scala
 val patternURL = new Regex("((http|ftp|https):\\/\\/[\\w\\-_]+(\\.[\\w\\-_]+)+([\\w\\-\\.,@?^=%&amp;:\\/~\\+#]*[\\w\\-\\@?^=%&amp;\\/~\\+#])?)")
 ```
-// Creamos la  variable  patternURL que recibe la expresión regular para encontrar el nombre de las Aplicaciones más usadas
+Creamos la  variable  **pattern** que recibe la expresión regular para encontrar el nombre de las Aplicaciones más usadas
 ```scala
 val pattern = new Regex(">.\\w*\\s\\w*\\s\\w*<")
 ```
-En el siguiente bloque de código creamos el objeto Tweet con 18 atributos que representan muestran 18 columnas del csv, con el fin de manipular con mayor facilidad nuestros datos, como se verá más adelante en nuestro código el uso de **tweet.text** .
+En el siguiente bloque de código creamos el objeto Tweet con 18 atributos que representan muestran 18 columnas del csv, con el fin de manipular con mayor facilidad nuestros datos, como se verá más adelante en nuestro código el uso de **tweet.text**  .
 
 ```scala
 case class Tweet(
@@ -63,12 +59,11 @@ case class Tweet(
                   entitiesJson: String
                 )
 ```
-Creamos la variable **decoder** del tipo de dato **CellDecoder[LocalDateTime]** instanciando  **localDateTimeDecoder** para facilitar y
-Dar el formato a la fecha. Y ahora se puede codificar fácilmente datos que contienen instancias de **LocalDateTime**
+Creamos la variable **decoder** del tipo de dato **CellDecoder[LocalDateTime]** instanciando  **localDateTimeDecoder** para facilitar y dar el formato a la fecha. Y ahora se puede codificar fácilmente datos que contienen instancias de **LocalDateTime**
 ```scala
 implicit val decoder : CellDecoder[LocalDateTime] = localDateTimeDecoder(formatDateTime)
 ```
-Creamos la variable dataSource donde usamos un constructor de tipo **File** para pasar el path de nuestro csv y luego utilizar la función **.readCsv** en el cual se le da la estructura que sea una lista con el formato de nuestro objeto Tweet y que tenga ese encabezado.
+Creamos la variable **dataSource** donde usamos un constructor de tipo **File** para pasar el **path **de nuestro csv y luego utilizar la función **.readCsv** en el cual se le da la estructura que sea una lista con el formato de nuestro objeto Tweet y que tenga ese encabezado.
 ```scala
 val dataSource = new File(path2DataFile).readCsv[List, Tweet](rfc.withHeader)
 ```
@@ -81,14 +76,16 @@ Creamos fromUsersList variable que contiene lo datos mapeados de values que es u
 ```scala
 val fromUsersList = values.map(tweet => tweet.fromUser)
 ```
-En la siguiente línea nos da como resultado el número de usuarios sin repetirse
+En la siguiente línea nos da como resultado el número de usuarios sin repetirse ** println(fromUsersList.size)** y ** println(fromUsersList.toSet.size **
 ```scala
-println(fromUsersList.toSet.size)
+19809
+10749
 ```
+### Es decir que existen 10749 usuarios
 
 ## Distribución de hashtags
 
-En la siguiente línea mapeamos la colección values donde nuestro atributo **tweet.entitiesJson** necesita tratamiento especial ya que es un texto sencillo que sirve para el intercambios de datos hacemos uso de nuestra librería **upickle ** para navegar en la estructura del **json**, entonces procedemos a leerlo como tal **json.read(tweet.entitiesJson)** dada la nomenclatura de la librería especificamos que es un objeto con el nombre de hashtags y que posee arreglos y queremos su longuitud
+En la siguiente línea mapeamos la colección values donde nuestro atributo **tweet.entitiesJson** necesita tratamiento especial ya que es un texto sencillo que sirve para el intercambios de datos hacemos uso de nuestra librería upickle  para navegar en la estructura del **json**, entonces procedemos a leerlo como tal **json.read(tweet.entitiesJson)** dada la nomenclatura de la librería especificamos que es un objeto con el nombre de hashtags y que posee arreglos y queremos su longuitud
 ```scala
 val numHashtagsPorTweet = values.map(tweet => ujson.read(tweet.entitiesJson).obj("hashtags").arr.length )
   .groupBy(identity)
@@ -102,14 +99,14 @@ numHashtagsPorTweet.foreach(writer.write(_) )                         // Guarda 
 writer.close()
 ```
 ## Lugar de origen de los tweets
-De igual manera antes vista se crean variables con las que identificamos que vamos a mapear una lista con el atributo **userLocation** para agruparlas en mapas y con la longitud de su agrupación se obtiene la cantidad total de dichos datos agrupados, luego usamos la función** filter** que recibe como argumento una función parcial que  aplica una condición  generando valores **true** o** false** dependiendo de lo que necesitemos y luego se ordena nuestra **ListMap**.
+De igual manera antes vista se crean variables con las que identificamos que vamos a mapear una lista con el atributo **userLocation** para agruparlas en mapas y con la longitud de su agrupación se obtiene la cantidad total de dichos datos agrupados, luego usamos la función ** filter** que recibe como argumento una función parcial que  aplica una condición  generando valores  **true** o ** false** dependiendo de lo que necesitemos y luego se ordena nuestra **ListMap**.
 ```scala
 val lugarDeCadaTweet = values.map(tweet => tweet.userLocation)
 val lugaresAgrupados = lugarDeCadaTweet.groupBy(identity).map( { case (k, v) => (k, v.length) } )
 val lugaresFiltrados = lugaresAgrupados.filter(location => location._2 > 10)
 val lugaresAgrupadosyOrdenados = ListMap(lugaresFiltrados.toSeq.sortWith(_._2 > _._2): _* )
 ```
-###  Crear el archivo
+###  Crear el archivo del Lugar origen de los tweets
 ```scala
 val out0 = java.io.File.createTempFile("origenDelTweet", ".csv")
 val writer0 = out0.asCsvWriter[(String, Int)] (rfc.withHeader("location", "count"))
@@ -122,7 +119,7 @@ val horaDeCadaTweet = values.map(tweet => tweet.time.getHour)
 val tweetPorHoraAgrupados = horaDeCadaTweet.groupBy(identity).map( { case (k, v) => (k, v.length) } )
 val tweetPorHoraAgrupadosyOrdenados = ListMap(tweetPorHoraAgrupados.toSeq.sortWith(_._2 > _._2): _* )
 ```
-### Crear archivo
+### Crear archive de tweets por hora
 ```scala
 val out5 = java.io.File.createTempFile("tweetsPorHora", ".csv")
 val writer5= out5.asCsvWriter[(Int, Int)] (rfc.withHeader("hour", "count"))
@@ -137,7 +134,7 @@ var retweetsOrdenadosPorHora = retweetsFiltrados1.map(tweet => tweet.time.getHou
 //retweetsOrdenadosAgrupadosEnOrdenNat ==> abc
 val abc = retweetsOrdenadosPorHora.groupBy(identity).map( { case (k, v) => (k, v.length) } )
 ```
-### Crear el archivo
+### Crear el archivo del número de retweets por hora
 ```scala
 val out6 = java.io.File.createTempFile("retweetsPorHora", ".csv")
 val writer6 = out6.asCsvWriter[(Int, Int)] (rfc.withHeader("hora", "count"))
@@ -150,7 +147,14 @@ val diaDeCadaTweet = values.map(tweet => tweet.time.getDayOfMonth)
 val tweetsPorDiaAgrupados = diaDeCadaTweet.groupBy(identity).map( { case (k, v) => (k, v.length) } )
 val tweetPorDiaAgrupadosyOrdenados = ListMap(tweetsPorDiaAgrupados.toSeq.sortWith(_._2 > _._2): _* )
 
-### Crear el archivo
+### resultado de n{umero de tweets por día
+```scala 
+19809 
+27 //
+```
+
+### Crear el archive del número de tweets por día
+
 ```scala
 val out1 = java.io.File.createTempFile("tweetsPorDia", ".csv")
 val writer1 = out1.asCsvWriter[(Int, Int)] (rfc.withHeader("dia", "count"))
@@ -190,12 +194,23 @@ def desenvolver2:PartialFunction[Any, String] = { case Some(value:String) => val
 val urls =extraccionURLS.collect(desenvolver2)
 val namesURLS =urls.groupBy(identity).map( { case (k,v) => (k,v.length)} )
 val urlsOrdenados = ListMap(namesURLS.toSeq.sortWith(_._2>_._2): _*)
+println(names.PagesWebs.size)
+println(names.PagesWebs.toSet.size)
+ 
+
 ```
+### Resultado 
+``` scala
+18414
+19
+```
+Número total de páginas web que se repitidas y número de páginas que utilizan
+
 ##   DISTRIBUCIÓN DE MEDIA
 
 Importamos la librería **java.util** que nos permite hacer uso de la captura de datos median **Try** y nos da como resultado Success que son datos correctos y Failure que son datos considerados como erróneos .
 Creamos la  función **datosExcp**  para conocer la cantidad de media de cada tweet navegando en la estructura del **Json**
-mapeamos con nuestra función datos Excp donde desenvolvemos los datos correctos con **Succes** y pasamos 0 para el caso de **Failure** para finalmente agruparlos
+mapeamos con nuestra función datos **Excp** donde desenvolvemos los datos correctos con **Succes** y pasamos 0 para el caso de **Failure** para finalmente agruparlos
 
 ```scala
 
@@ -325,3 +340,4 @@ values.map(tweet => (tweet.fromUser,tweet.userFollowersCount.toInt, tweet.userFr
     textClassify.get((kv._1,true)).getOrElse(0)
   ))
 ```
+
