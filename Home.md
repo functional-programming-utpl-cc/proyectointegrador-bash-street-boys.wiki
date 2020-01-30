@@ -381,9 +381,46 @@ val userMention = values.flatMap(tweet => ujson.read(tweet.entitiesStr).obj("use
 ### Creación del archivo temporal
 
 El código funciona de la misma manera como se describió anteriormente.
+
 ```scala
 val outUserMention = java.io.File.createTempFile("userMention.csv", "csv")
 val writeUserMention = outUserMention.asCsvWriter[(String, Int)](rfc.withHeader("user", "nroMentions") )
 userMention.foreach(writeUserMention.write(_) )
 writeUserMention.close()
+```
+
+## Descripción del código para generar gráficas en Vega
+
+Para poder gráficar en Vega lite nos permite pasar la dirección donde se encuentra nuestro archivo csv.
+**Mark** es el tipo de gráfica que queremos darle a nuestro datos
+**Encoding** nos permite dar las características a nuestro eje x e y
+**field** es el nombre del campo que esta en nuestro csv como cabecera
+
+```scala
+  const vlSpec1 = {           // Se especifica una constante
+        $schema: 'https://vega.github.io/schema/vega-lite/v4.json',         // Se descarga el esquema
+        data: {
+            "url": "FuentesCSV/retweetsPorDia.csv"              // Se especifica la fuente
+        },
+        "width": 320,                                           // anchura
+        "height": 200,                                          // altura
+        mark: 'bar',                                            // formato
+        encoding: {                                             // codificación
+            x: {                                                // especifica las caracteristicas en x
+                field: 'day',                                   // campo del CSV del valor en X
+                type: 'quantitative',                           // tipo de dato
+                title: 'Día del mes',                          // titulo a mostrar
+                "scale": {"domain": [1, 27]}                    // rango de la gráfica
+            },
+            y: {                                                // especifica las caracteristicas en y
+                field: 'count',                                 // campo del CSV del valor en Y
+                type: 'quantitative',                           // tipo de dato
+                title: 'Retweets por Dia'                       // titulo que va a un lateral en Y
+            }
+        }
+    }
+    ;
+   
+`
+    vegaEmbed('#graficaRetweetsPorDia', vlSpec1);               // Incrusta la visualización usando el id de la izquiera asignado
 ```
