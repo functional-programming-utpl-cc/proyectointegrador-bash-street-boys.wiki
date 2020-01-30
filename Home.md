@@ -354,9 +354,9 @@ def processFFCounters(ffData:List[Tuple3[String,Int,Int]], isFollowers:Boolean) 
 }
 ```
 En este último bloque de sentencias tenemos una estructura con 5 datos
-Donde : 1er elemento es la clave que es el nombre del usuario
-2do elemento: es el resultado de aplicar la función **processFFCounters (kv._2, true) ** y el segundo parámetro determina que necesitamos un tweet
-Y obtenemos el promedio de tweets y de similar manera se obtiene el 3er pero se pasa segundo argumento un **false**
+Donde : 
+1er elemento es la clave que es el nombre del usuario
+2do elemento: es el resultado de aplicar la función **processFFCounters (kv._2, true) ** y el segundo parámetro determina que necesitamos un tweet y obtenemos el promedio de tweets y de similar manera se obtiene el 3er pero pasamos como argumento un **false**
 
 Nuestro 4to elemento  se genera a partir del valor **textClassify**, que fue definido en un inicio; del cual extraeremos el valor invocando al método de **get** de la clave de nuestro mapa y del dato **false**, el cual  almacena el número de tweets originales de cada usuario, y además se le aplica el método **getOrElse** para que retorne cero en caso de que no exista un usuario en nuestro valor **textClassify**, lo que es completamente normal, pues no todos los usuarios son activos
 En tweets y retweets, de igual manera se genera el 5to elemento. 
