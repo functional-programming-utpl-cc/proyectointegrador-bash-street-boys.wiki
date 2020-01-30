@@ -207,7 +207,7 @@ val writer3 =out3.asCsvWriter[ ( Int,Int)] (rfc.withHeader("nromedia", "nrotweet
 distMedia.foreach(writer3.write(_))
 writer3.close()
 ```
-##¿Existe una correlación entre el número de amigos y la cantidad de seguidores?
+## ¿Existe una correlación entre el número de amigos y la cantidad de seguidores?
 
 Para responder a esta pregunta debes tener en cuenta conceptos como la desviación estándar covarianza, promedio y cuando existe la correlación de Pearson. El valor del índice de correlación varía en el intervalo [-1,1], indicando el signo el sentido de la relación:
 
@@ -253,7 +253,7 @@ calPearson(list)
 val resultado= if(calPearson(list) <1 && calPearson(list) >0) {println("Si exite relación entre seguidores y amigos")}
 else {println("No exite relación entre seguidores y amigos")}
 
-##          El comportamiento de los usuarios.
+## El comportamiento de los usuarios.
 Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.
 
 ```scala
