@@ -74,7 +74,7 @@ Creamos la variable **decoder** del tipo de dato **CellDecoder[LocalDateTime]** 
 ```scala
 implicit val decoder : CellDecoder[LocalDateTime] = localDateTimeDecoder(formatDateTime)
 ```
-Creamos la variable **dataSource** donde usamos un constructor de tipo **File** para pasar el **path **de nuestro csv y luego utilizar la función **.readCsv** en el cual se le da la estructura que sea una lista con el formato de nuestro objeto Tweet y que tenga ese encabezado.
+Creamos la variable **dataSource** donde usamos un constructor de tipo **File** para pasar el **path** de nuestro csv y luego utilizar la función **.readCsv** en el cual se le da la estructura que sea una lista con el formato de nuestro objeto Tweet y que tenga ese encabezado.
 
 ```scala
 val dataSource = new File(path2DataFile).readCsv[List, Tweet](rfc.withHeader)
@@ -97,7 +97,16 @@ En la siguiente línea nos da como resultado el número de usuarios sin repetirs
 
 ## Distribución de hashtags
 
-En la siguiente línea mapeamos la colección values donde nuestro atributo **tweet.entitiesJson** necesita tratamiento especial ya que es un texto sencillo que sirve para el intercambios de datos hacemos uso de nuestra librería upickle  para navegar en la estructura del **json**, entonces procedemos a leerlo como tal **json.read(tweet.entitiesJson)** dada la nomenclatura de la librería especificamos que es un objeto con el nombre de hashtags y que posee arreglos y queremos su longuitud
+1. Mapeamos **values** para leerlo mediante el uso de la librería UPICKLE **ujson.read(tweet.entitiesJson)** ya que nuestro campo es un Json
+
+2. Ya que podemos acceder a la estructura del Json damos el formato objeto y su nombre **.obj("hashtags")** 
+
+3. Accedemos al arreglo y pedimos su longuitud.
+
+4. Agrupamos los datos con **.groupBy(identity)**
+
+5. Finalmente damos la estructura del tipo **Map** mediante una funcion parcial. 
+
 ```scala
 val numHashtagsPorTweet = values.map(tweet => ujson.read(tweet.entitiesJson).obj("hashtags").arr.length )
   .groupBy(identity)
