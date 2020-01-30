@@ -305,7 +305,7 @@ Donde el primer elemento es la clave que es el nombre del usuario
 segundo elemento: es el resultdo de aplicar la funcion processFFCounters y pasame el (kv._2,true) y el segundo parametro determina que nesecitamos un tweet
 y obtenemos el promedio de tweets y de similar manera se obtiene el tercer elemento pero se pasa segundo argumento un false
 Nuestro 4to elemento  se genera a partir del valor "textclass", que fue definido en un inicio; del cual extraeremos el valor invocando al metodo de get de la clave de nuestro mapa y del dato "false", el cual  almacena el número de tweets originales de cada usuario, y además se le aplica el método getOrElse para que retorne cero en caso de que no exista un usuario en nuestro valor "textclass", lo que es completamente normal, pues no todos los usuarios son activos
-en tweets y retweets ,asi mimo sin perdida de generalidad se genera el quinto elemento. */
+en tweets y retweets ,asi mimo sin perdida de generalidad se genera el quinto elemento. 
 ```scala
 values.map(tweet => (tweet.fromUser,tweet.userFollowersCount.toInt, tweet.userFriendsCount.toInt) ).groupBy(_._1).
   map(kv => (kv._1,
