@@ -112,7 +112,7 @@ val numHashtagsPorTweet = values.map(tweet => ujson.read(tweet.entitiesJson).obj
   .groupBy(identity)
   .map({case (k, v) => (k, v.length) } )
 ```
-Aquí podemos ver el uso de la librería **java.io.File** que nos permite la creación de un archivo temporal que recibe dos parámetros el nombre "DistribucionHashtags" y su extensión ".csv", luego especificamos que tipos de datos vamos a escribir en dicho archivo y con qué cabecera queremos que se genere **out.asCsvWriter[(Int,Int)(rfc.withHeader("NumHashtags", "count"))**.
+Aquí podemos ver el uso de la librería **java.io.File** que nos permite la creación de un archivo temporal que recibe dos parámetros el nombre **DistribucionHashtags** y su extensión **.csv**, luego especificamos que tipos de datos vamos a escribir en dicho archivo y con qué cabecera queremos que se genere **out.asCsvWriter[(Int,Int)(rfc.withHeader("NumHashtags", "count"))**.
 
 ### Y de manera similar se crean los archivos temporales para los diferentes resultados esperados.
 
@@ -263,15 +263,19 @@ que recibe nuestra función parcial que hace uso de nuestro objeto Tweet y así 
 val list= values.collect( { case tweet => (tweet.userFollowersCount,tweet.userFriendsCount) })
 
 ```
-En el siguiente bloque de sentencias declaramos la función denominada **calPearson** la cual recibe un parámetro
-del tipo de dato Lista que recibe **(Double,Double) ** y que también es nuestro resultado esperado, calculamos
-La media para ambas variables, hacemos uso de nuestra parámetro recibido  tabla donde mapeamos para sumar todos
-Sus elementos **tabla. map(a=> a._1).sum** y luego dividir por su longitud **tabla.length**, luego expresamos el cálculo
-De la covarianza que es el producto de **(a._1 *a._2)**, sumado  y del valor obtenido segmentado por la
+1.En el siguiente bloque de sentencias declaramos la función denominada **calPearson** la cual recibe un parámetro
+del tipo de dato Lista que recibe **(Double,Double) **
+2.calculamos la media para ambas variables, hacemos uso de nuestra parámetro recibido  tabla donde mapeamos para sumar todos sus elementos **tabla. map(a=> a._1).sum** y luego dividir por su longitud **tabla.length**
+
+3. calculamos la covarianza que es el producto de **(a._1 *a._2)**, sumado  y del valor obtenido segmentado por la
 Longitud de la tabla finalmente disminuido por la diferencia del producto de la media de x e y.
-También necesitamos calcular la desviación estándar para X y para Y para hacemos uso del **map** para elevar al cuadrado
-Y sumarlos, para así dividirlos con el número de elementos, para luego realizar la resta con su media al cuadrado
-Finalmente calculamos la correlación de Pearson que no es más que la división entre la covarianza y el producto
+
+4.También necesitamos calcular la desviación estándar para X y para Y para hacemos uso del **map** para elevar al cuadrado
+5.Y sumarlos para así dividirlos con el número de elementos, para luego realizar la resta con su media al cuadrado.
+```scala 
+val desX= Math.sqrt((tabla. map(x=> Math.pow(x._1,2)).sum/ tabla.length)- Math.pow(mediaX,2))
+```
+6.Finalmente calculamos la correlación de Pearson que no es más que la división entre la covarianza y el producto
 De las desviaciones estándar  de cada variable
 
 ```scala
@@ -310,6 +314,7 @@ println(values.length)
 ```
 
 Función valida si es tweet o no que es enviada como parámetro.
+
 A continuación, creamos un método llamado **esTweet** que corresponde como parámetro un dato tipo **String** , al cual le aplicaremos el método **filter(" startsWith("RT")" ||"text.startsWith("Retweet"))**; este método devolverá un dato Booleano, que será "verdadero" si
 El texto inicia con "RT" o "Retweet" es decir que es un retweet, o falso cuando el texto sea un tweet original.
 
