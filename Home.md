@@ -369,4 +369,21 @@ values.map(tweet => (tweet.fromUser,tweet.userFollowersCount.toInt, tweet.userFr
     textClassify.get((kv._1,true)).getOrElse(0)
   ))
 ```
+## Menciones por Usuario
+Usamos la función **flatMap** y accedemos a la estructura del Json
+Agrupamos con la función **.groupBy(identity)**
 
+```scala
+val userMention = values.flatMap(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr)
+    .map(tw => tw.obj("screen_name").str).groupBy(identity)
+    .map({case (k, v) => (k, v.length)}).filter(_._2 > 70)
+```
+### Creación del archivo temporal
+
+El código funciona de la misma manera como se describió anteriormente.
+``scala
+val outUserMention = java.io.File.createTempFile("userMention.csv", "csv")
+val writeUserMention = outUserMention.asCsvWriter[(String, Int)](rfc.withHeader("user", "nroMentions") )
+userMention.foreach(writeUserMention.write(_) )
+writeUserMention.close()
+```
