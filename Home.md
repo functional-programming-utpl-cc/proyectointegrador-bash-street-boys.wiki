@@ -381,7 +381,7 @@ val userMention = values.flatMap(tweet => ujson.read(tweet.entitiesStr).obj("use
 ### Creación del archivo temporal
 
 El código funciona de la misma manera como se describió anteriormente.
-``scala
+```scala
 val outUserMention = java.io.File.createTempFile("userMention.csv", "csv")
 val writeUserMention = outUserMention.asCsvWriter[(String, Int)](rfc.withHeader("user", "nroMentions") )
 userMention.foreach(writeUserMention.write(_) )
